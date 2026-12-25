@@ -274,41 +274,20 @@ while t < param.tmax
         YYT = TransformBoundaries( YY );
         uT  = TransformBoundaries( fields.u );
         vT  = TransformBoundaries( fields.v );
-        pT  = TransformBoundaries( fields.p );
         TT  = TransformBoundaries( fields.T );
 
 	    hFig = figure(1);
-    
-	    subplot(2,2,1);
-	    contourf(XXT, YYT, uT);
-        title("u")
-	    axis equal, colorbar;
-        shading interp;
-	    set(gca,'fontsize',18,'linewidth',2)
-    
-	    subplot(2,2,2);
-	    contourf(XXT, YYT, vT);
-        title("v")
-	    axis equal, colorbar;
-        shading interp;
-	    set(gca,'fontsize',18,'linewidth',2)
-	    drawnow;	
-    
-        subplot(2,2,3);
-	    contourf(XXT, YYT, pT);
-        title("p")
-	    axis equal, colorbar;
-        shading interp;
-	    set(gca,'fontsize',18,'linewidth',2)
-	    drawnow;
 
-        subplot(2, 2, 4);
-	    contourf(XXT, YYT, TT);
-        title("T")
-	    axis equal, colorbar;
-        shading interp;
-	    set(gca,'fontsize',18,'linewidth',2)
-	    drawnow;
+        subplot(1,2,1);
+        PlotSmoothContour( XXT, YYT, sqrt(uT.^2 + vT.^2), "Velocity Magnitude" );
+        colormap( gca, turbo );
+        OverlayStreamlines( XXT, YYT, uT, vT );
+
+        subplot(1,2,2);
+        PlotSmoothContour( XXT, YYT, TT, "Temperature" );
+        colormap( gca, turbo );
+
+        drawnow;
 
     end
 
@@ -1055,7 +1034,64 @@ function fieldTransformed = TransformBoundaries( field )
 
     fieldTransformed( 1  , :   ) = 0.5 * ( field(1  , :  ) + field(2    , :    ) );
     fieldTransformed( end, :   ) = 0.5 * ( field(end, :  ) + field(end-1, :    ) );
-    fieldTransformed( :  , 1   ) = 0.5 * ( field(:  , 1  ) + field(:    , 2    ) );
-    fieldTransformed( :  , end ) = 0.5 * ( field(:  , end) + field(:    , end-1) );
+    % Uses the already transformed rows so that the corners land on the cavity corners
+    fieldTransformed( :  , 1   ) = 0.5 * ( fieldTransformed(:, 1  ) + fieldTransformed(:, 2    ) );
+    fieldTransformed( :  , end ) = 0.5 * ( fieldTransformed(:, end) + fieldTransformed(:, end-1) );
+
+end
+
+
+
+% ------------------------- Smooth Contour Plot ---------------------------
+
+% Filled contour plot of a field, interpolated onto a finer grid.
+% For display only, does not affect the solution.
+function PlotSmoothContour( XXT, YYT, field, name )
+
+    nPlot   = 200;  % Number of plot points in each direction
+    nLevels = 50;   % Number of colour levels
+    nTicks  = 4;    % Number of tick intervals along the shorter side
+
+    [Xq, Yq] = ndgrid( linspace( XXT(1,1), XXT(end,1), nPlot ), ...
+                       linspace( YYT(1,1), YYT(1,end), nPlot ) );
+    F = griddedInterpolant( XXT, YYT, field, 'makima' );
+
+    contourf( Xq, Yq, F(Xq, Yq), nLevels, 'LineColor', 'none' );
+    title( name )
+    axis equal tight
+    colorbar
+    set( gca, 'fontsize', 18, 'linewidth', 2 )
+
+    % Same tick spacing on both axes
+    xEnd     = XXT(end,1);
+    yEnd     = YYT(1,end);
+    tickStep = min( xEnd, yEnd ) / nTicks;
+    xticks( 0:tickStep:xEnd )
+    yticks( 0:tickStep:yEnd )
+
+end
+
+
+
+% ------------------------- Streamline Overlay ----------------------------
+
+% Draws streamlines with direction arrows on top of the current axes.
+% For display only, does not affect the solution.
+function OverlayStreamlines( XXT, YYT, uT, vT )
+
+    nPlot       = 100;      % Number of interpolation points in each direction
+    density     = 1.5;      % Streamline spacing, larger gives more lines
+    lineColour  = 'k';
+
+    [Xq, Yq] = ndgrid( linspace( XXT(1,1), XXT(end,1), nPlot ), ...
+                       linspace( YYT(1,1), YYT(1,end), nPlot ) );
+    Fu = griddedInterpolant( XXT, YYT, uT, 'makima' );
+    Fv = griddedInterpolant( XXT, YYT, vT, 'makima' );
+
+    hold on
+    % Transposed because streamslice needs meshgrid ordering
+    hLines = streamslice( Xq', Yq', Fu(Xq, Yq)', Fv(Xq, Yq)', density );
+    set( hLines, 'Color', lineColour, 'LineWidth', 0.75 )
+    hold off
 
 end
