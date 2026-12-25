@@ -3,20 +3,20 @@ close all
 
 
 % % User Inputs
-param.nx			        =	100;		% Defines grid points in x 
-param.ny			        =	50;		% Defines grid points in y 
-param.Lx			        =	0.05;		% (m) Domain Width
-param.Ly			        =	0.025;	  	% (m) Domain Height
+param.nx			        =	40;		% Defines grid points in x 
+param.ny			        =	40;		% Defines grid points in y 
+param.Lx			        =	0.04;		% (m) Domain Width
+param.Ly			        =	0.04;	  	% (m) Domain Height
 param.dt			        =	0.125;		% (s) Timestep
-param.tmax			        =	30;		% (s) End time. With pseudotransient, this is the maximum number of iterations.
-param.pseudoTransientTol    =   1e-10;         % Tolerence if doing steady solution via pseudo-transient. Set to zero for unsteady.
+param.tmax			        =	8;		% (s) End time. With pseudotransient, this is the maximum number of iterations.
+param.pseudoTransientTol    =   1e-5;         % Tolerence if doing steady solution via pseudo-transient. Set to zero for unsteady.
 
 param.Th			        =	100;		    % (C) Temperature on Hot Wall
 param.Tc			        =	20;			% (C) Temperature on Cold Wall
 param.gravity		        =	9.81;		% (m/s^2) Gravity
-param.beta			        =	7.0E-4;  	% (1/K) Fluid Prperty, thermal expansion Coeff 
-param.visc			        =	31.0E-6;	% (m^2/s) Fluid Prperty, kinematic viscosity
-param.alpha 		        = 	7.6E-8; 	% (m^2/s) Fluid Prperty, thermal diffusivity 
+param.beta			        =	5.0E-3;  	% (1/K) Fluid Prperty, thermal expansion Coeff 
+param.visc			        =	5.0E-5;	% (m^2/s) Fluid Prperty, kinematic viscosity
+param.alpha 		        = 	7.6E-5; 	% (m^2/s) Fluid Prperty, thermal diffusivity 
 
 Ra = param.gravity * param.beta * (param.Th - param.Tc) * param.Lx^3 / param.visc / param.alpha 
 
@@ -34,8 +34,8 @@ param.Temp_adv_scheme       = 'SOU'; % Advection scheme for energy equation
 % SOU  : Second order upwind (deferred correction)
 
 
-param.Mom_time_scheme       = '3BT'; % Time scheme for momentum equation
-param.Temp_time_scheme      = '3BT'; % Time scheme for energy equation
+param.Mom_time_scheme       = 'FBT'; % Time scheme for momentum equation
+param.Temp_time_scheme      = 'FBT'; % Time scheme for energy equation
 % Available time schems:
 % FBT  : First order backwards in time
 % 3BT  : Second order 3 level backwards in time
@@ -56,8 +56,8 @@ param.Outer_Mom_tol         = 1e-4;  % Residual tolerence on outer iterations fo
 param.Outer_Temp_tol        = 1e-4;  % Residual tolerence on outer iterations for temperature
 param.Outer_maxIter         = 2500;      % Maximum number of outer (SIMPLE) iterations
 
-param.Pres_relax            = 0.2;    % Relaxation on pressure
-param.Mom_relax             = 0.5;    % Relaxation on momentum
+param.Pres_relax            = 0.3;    % Relaxation on pressure
+param.Mom_relax             = 0.7;    % Relaxation on momentum
 param.Temp_relax            = 1;     % Relaxation on temperature
  
 
